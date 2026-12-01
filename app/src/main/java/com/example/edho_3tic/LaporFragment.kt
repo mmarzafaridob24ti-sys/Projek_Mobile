@@ -13,10 +13,10 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.edho_3tic.data.AppDatabase
-import com.example.edho_3tic.data.entity.LaporanEntity
+import com.example.edho_3tic.data.api.RetrofitClient
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.launch
+import android.util.Log
 
 class LaporFragment : Fragment() {
 
@@ -56,46 +56,56 @@ class LaporFragment : Fragment() {
         }
         tandaiPilihan(cards)
 
-        // BARU: akses database Room
-        val db = AppDatabase.getInstance(requireContext())
-
         val btnLanjutkan = view.findViewById<Button>(R.id.btnLanjutkan)
         btnLanjutkan.setOnClickListener {
             val lokasi = DialogHelper.ambilLokasi(requireContext())
             val catatan = view.findViewById<EditText>(R.id.etCatatan).text.toString().trim()
 
-            // Cegah tombol ditekan dua kali saat proses simpan berjalan
+            // Cegah klik ganda saat request berjalan
             btnLanjutkan.isEnabled = false
 
-            // Operasi database harus di dalam coroutine
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    // CREATE: simpan laporan ke tabel "laporan". insert() mengembalikan id baru
-                    val idBaru = db.laporanDao().insert(
-                        LaporanEntity(
-                            jenis = jenis[terpilih],
-                            lokasi = lokasi,
-                            catatan = catatan
+                    // POST: kirim laporan baru ke tabel mobile.laporan
+                    val response = RetrofitClient.laporanService.addLaporan(
+                        RetrofitClient.API_KEY,
+                        mapOf(
+                            "jenis" to jenis[terpilih],
+                            "lokasi" to lokasi,
+                            "catatan" to catatan,
+                            "status" to "Diproses"
                         )
                     )
 
-                    // Simpan jenis dan id laporan terakhir untuk ditampilkan di StatusFragment
-                    requireContext()
-                        .getSharedPreferences("user_pref", Context.MODE_PRIVATE)
-                        .edit()
-                        .putString("jenis_laporan", jenis[terpilih])
-                        .putLong("laporan_id", idBaru)
-                        .apply()
+                    if (response.isSuccessful) {
+                        // Server mengembalikan baris baru (berisi id) karena Prefer: return=representation
+                        val idBaru = response.body()?.firstOrNull()?.id ?: 0L
 
-                    // Lanjut ke StatusFragment
-                    parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragment_container, StatusFragment())
-                        .commit()
+                        // Simpan jenis dan id laporan untuk ditampilkan di StatusFragment
+                        requireContext()
+                            .getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                            .edit()
+                            .putString("jenis_laporan", jenis[terpilih])
+                            .putLong("laporan_id", idBaru)
+                            .apply()
+
+                        parentFragmentManager.beginTransaction()
+                            .replace(R.id.fragment_container, StatusFragment())
+                            .commit()
+                    } else {
+                        btnLanjutkan.isEnabled = true
+                        // Baca alasan penolakan dari Supabase, tampilkan dan catat di Logcat
+                        val pesanServer = response.errorBody()?.string()
+                        Log.e("SIAGA_API", "POST laporan gagal ${response.code()}: $pesanServer")
+                        Toast.makeText(
+                            requireContext(),
+                            "Gagal ${response.code()}: ${pesanServer?.take(100)}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 } catch (e: Exception) {
                     btnLanjutkan.isEnabled = true
-                    Toast.makeText(
-                        requireContext(), "Gagal menyimpan laporan", Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
                 }
             }
         }

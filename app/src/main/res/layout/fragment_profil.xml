@@ -70,8 +70,11 @@
             <include android:id="@+id/menuNama" layout="@layout/item_menu" />
             <include android:id="@+id/menuLokasi" layout="@layout/item_menu" />
 
-            <!-- BARU: baris menu untuk membuka ulang tutorial -->
-            <include android:id="@+id/menuTutorial" layout="@layout/item_menu" />
+            <!-- BARU: Kontak Darurat (REST API Supabase) -->
+            <include android:id="@+id/menuKontak" layout="@layout/item_menu" />
+
+            <!-- Membuka ulang pengenalan SIAGA -->
+            <include android:id="@+id/menuPengenalan" layout="@layout/item_menu" />
 
             <include android:id="@+id/menuTentang" layout="@layout/item_menu" />
 

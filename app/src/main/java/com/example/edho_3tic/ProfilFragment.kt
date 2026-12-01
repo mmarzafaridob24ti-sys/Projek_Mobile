@@ -43,17 +43,27 @@ class ProfilFragment : Fragment() {
         binding.menuLokasi.tvTitle.text = "Ubah Lokasi"
         binding.menuLokasi.tvSub.text = DialogHelper.ambilLokasi(requireContext())
 
-        // BARU: baris menu untuk membuka ulang tutorial
-        binding.menuTutorial.ivIcon.setImageResource(R.drawable.ic_book)
-        binding.menuTutorial.ivIcon.setColorFilter(
+        // BARU: menu Kontak Darurat, membuka halaman yang memakai REST API Supabase
+        binding.menuKontak.ivIcon.setImageResource(R.drawable.ic_phone)
+        binding.menuKontak.tvTitle.text = "Kontak Darurat"
+        binding.menuKontak.tvSub.text = "Tersimpan online di Supabase"
+
+        // Menu untuk membuka ulang pengenalan SIAGA
+        binding.menuPengenalan.ivIcon.setImageResource(R.drawable.ic_book)
+        binding.menuPengenalan.ivIcon.setColorFilter(
             ContextCompat.getColor(requireContext(), R.color.emergency_red)
         )
-        binding.menuTutorial.tvTitle.text = "Lihat Tutorial"
-        binding.menuTutorial.tvSub.text = "Panduan singkat memakai SIAGA"
+        binding.menuPengenalan.tvTitle.text = "Pengenalan SIAGA"
+        binding.menuPengenalan.tvSub.text = "Panduan singkat memakai SIAGA"
 
         binding.menuTentang.ivIcon.setImageResource(R.drawable.ic_shield)
         binding.menuTentang.tvTitle.text = "Tentang SIAGA"
         binding.menuTentang.tvSub.text = "Versi 1.0"
+
+        // BARU: buka halaman Kontak Darurat
+        binding.menuKontak.root.setOnClickListener {
+            startActivity(Intent(requireContext(), KontakDaruratActivity::class.java))
+        }
 
         // Ubah nama
         binding.menuNama.root.setOnClickListener {
@@ -80,9 +90,9 @@ class ProfilFragment : Fragment() {
             }
         }
 
-        // BARU: buka ulang tutorial.
-        // dari_profil = true: setelah selesai, tutorial hanya menutup diri
-        binding.menuTutorial.root.setOnClickListener {
+        // Buka ulang pengenalan SIAGA.
+        // dari_profil = true: setelah selesai, pengenalan hanya menutup diri
+        binding.menuPengenalan.root.setOnClickListener {
             val intent = Intent(requireContext(), PengenalanActivity::class.java)
             intent.putExtra("dari_profil", true)
             startActivity(intent)

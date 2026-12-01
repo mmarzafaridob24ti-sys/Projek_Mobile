@@ -51,6 +51,10 @@ dependencies {
     implementation("com.tbuonomo:dotsindicator:5.1.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
+    // Pertemuan 13
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
     // BARU (Pertemuan 12): Room Database
     val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")   // inti Room
